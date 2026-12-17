@@ -452,7 +452,22 @@
           this._notify();
           return this.state;
         } catch (err) {
-          console.error("[EsteticaStore] Error conectando a Firestore, usando localStorage:", err);
+          console.error("[EsteticaStore] Error conectando a Firestore, intentando modo servidor/local:", err);
+        }
+      }
+
+      // Auto-detección de servidor Railway/Node (/api/state)
+      if (global.location && /^https?:$/i.test(global.location.protocol)) {
+        try {
+          const ok = await this._initServer();
+          if (ok) {
+            this.mode = "server";
+            this.ready = true;
+            this._notify();
+            return this.state;
+          }
+        } catch (err) {
+          console.info("[EsteticaStore] Sin API de servidor, usando localStorage.");
         }
       }
 
@@ -461,6 +476,69 @@
       this.ready = true;
       this._notify();
       return this.state;
+    },
+
+    async _apiRequest(method, endpoint, body) {
+      const opts = {
+        method: method,
+        headers: { "Content-Type": "application/json" }
+      };
+      if (body !== undefined) {
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(endpoint, opts);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || `Error del servidor (${res.status})`);
+      }
+      return data;
+    },
+
+    async _refreshFromServer() {
+      const res = await fetch("/api/state", { cache: "no-store" });
+      if (!res.ok) return false;
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("application/json")) return false;
+      const parsed = await res.json();
+      if (!parsed || !Array.isArray(parsed.services)) return false;
+      this.state = parsed;
+      return true;
+    },
+
+    async _initServer() {
+      const loaded = await this._refreshFromServer();
+      if (!loaded) return false;
+
+      if (typeof global.EventSource !== "undefined") {
+        try {
+          this.eventSource = new EventSource("/api/events");
+          this.eventSource.onmessage = async (ev) => {
+            try {
+              const info = JSON.parse(ev.data || "{}");
+              if (info.updatedAt && info.updatedAt === this.state.updatedAt) return;
+              const ok = await this._refreshFromServer();
+              if (ok) this._notify();
+            } catch (_) {
+              // noop
+            }
+          };
+        } catch (_) {
+          // noop
+        }
+      }
+
+      global.addEventListener("focus", async () => {
+        if (this.mode !== "server") return;
+        const prev = this.state.updatedAt;
+        try {
+          const ok = await this._refreshFromServer();
+          if (ok && this.state.updatedAt !== prev) this._notify();
+        } catch (_) {
+          // noop
+        }
+      });
+
+      return true;
     },
 
     _initLocal() {
@@ -792,6 +870,13 @@
 
       if (!clean.name) throw new Error("El nombre del servicio es obligatorio.");
 
+      if (this.mode === "server") {
+        const saved = await this._apiRequest("POST", "/api/services", clean);
+        await this._refreshFromServer();
+        this._notify();
+        return saved;
+      }
+
       if (this.mode === "firestore") {
         await this.db.collection("services").doc(clean.id).set(clean, { merge: true });
         return clean;
@@ -809,6 +894,12 @@
     },
 
     async toggleServiceActive(id) {
+      if (this.mode === "server") {
+        const updated = await this._apiRequest("PATCH", `/api/services/${encodeURIComponent(id)}/toggle`);
+        await this._refreshFromServer();
+        this._notify();
+        return updated;
+      }
       if (this.mode === "localStorage") this._loadFromLocalStorage();
       const target = this.state.services.find((s) => s.id === id);
       if (!target) return null;
@@ -823,6 +914,12 @@
     },
 
     async deleteService(id) {
+      if (this.mode === "server") {
+        await this._apiRequest("DELETE", `/api/services/${encodeURIComponent(id)}`);
+        await this._refreshFromServer();
+        this._notify();
+        return;
+      }
       if (this.mode === "firestore") {
         await this.db.collection("services").doc(id).delete();
         return;
@@ -836,6 +933,13 @@
     // Operaciones CRUD — Turnos
     // -------------------------------------------------------------------------
     async createAppointment(input) {
+      if (this.mode === "server") {
+        const created = await this._apiRequest("POST", "/api/appointments", input);
+        await this._refreshFromServer();
+        this._notify();
+        return created;
+      }
+
       if (this.mode === "localStorage") {
         this._loadFromLocalStorage();
       }
@@ -891,6 +995,13 @@
       const allowed = ["Confirmado", "Completado", "Cancelado"];
       if (!allowed.includes(newStatus)) throw new Error("Estado inválido.");
 
+      if (this.mode === "server") {
+        await this._apiRequest("PATCH", `/api/appointments/${encodeURIComponent(id)}/status`, { status: newStatus });
+        await this._refreshFromServer();
+        this._notify();
+        return;
+      }
+
       if (this.mode === "firestore") {
         await this.db.collection("appointments").doc(id).update({ status: newStatus });
         return;
@@ -905,6 +1016,12 @@
     },
 
     async deleteAppointment(id) {
+      if (this.mode === "server") {
+        await this._apiRequest("DELETE", `/api/appointments/${encodeURIComponent(id)}`);
+        await this._refreshFromServer();
+        this._notify();
+        return;
+      }
       if (this.mode === "firestore") {
         await this.db.collection("appointments").doc(id).delete();
         return;
@@ -918,6 +1035,13 @@
     // Operaciones CRUD — Bloqueos manuales de horarios
     // -------------------------------------------------------------------------
     async addBlockedSlot(input) {
+      if (this.mode === "server") {
+        const block = await this._apiRequest("POST", "/api/blocks", input);
+        await this._refreshFromServer();
+        this._notify();
+        return block;
+      }
+
       const fullDay = Boolean(input.fullDay);
       const startTime = fullDay ? (this.state.settings.openTime || "09:00") : input.startTime;
       const endTime = fullDay ? (this.state.settings.closeTime || "20:00") : input.endTime;
@@ -949,6 +1073,12 @@
     },
 
     async removeBlockedSlot(id) {
+      if (this.mode === "server") {
+        await this._apiRequest("DELETE", `/api/blocks/${encodeURIComponent(id)}`);
+        await this._refreshFromServer();
+        this._notify();
+        return;
+      }
       if (this.mode === "firestore") {
         await this.db.collection("blockedSlots").doc(id).delete();
         return;
@@ -962,6 +1092,12 @@
     // Configuración del centro
     // -------------------------------------------------------------------------
     async saveSettings(partial) {
+      if (this.mode === "server") {
+        const saved = await this._apiRequest("PUT", "/api/settings", partial);
+        await this._refreshFromServer();
+        this._notify();
+        return saved;
+      }
       const next = Object.assign({}, this.state.settings, partial);
       if (this.mode === "firestore") {
         await this.db.collection("settings").doc("general").set(next, { merge: true });
@@ -974,13 +1110,19 @@
     },
 
     async resetDemoData() {
+      if (this.mode === "server") {
+        const fresh = await this._apiRequest("POST", "/api/reset");
+        await this._refreshFromServer();
+        this._notify();
+        return fresh;
+      }
       const fresh = buildSeedData();
       if (this.mode === "localStorage") {
         this.state = fresh;
         this._persistLocal();
         return fresh;
       }
-      throw new Error("El reinicio rápido de datos demo solo está disponible en modo localStorage.");
+      throw new Error("El reinicio rápido de datos demo no está disponible en modo Firestore.");
     },
 
     // -------------------------------------------------------------------------

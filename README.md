@@ -8,16 +8,29 @@ Sistema web de reservas para centros de estética dividido en dos páginas indep
 ## Estructura del proyecto
 
 ```text
-├── index.html       # Vista Cliente (link público)
-├── admin.html       # Vista Administrador (link privado con login)
+├── server.js        # Servidor Node.js sin dependencias listo para Railway (API + SSE en tiempo real)
+├── package.json     # Configuración de arranque (`npm start`) para Railway
+├── index.html       # Vista Cliente (link público: /)
+├── admin.html       # Vista Administrador (link privado con login: /admin)
 ├── css/
 │   └── styles.css   # Sistema de diseño compartido
 └── js/
-    ├── config.js    # Configuración (credenciales demo, datos del centro y Firebase)
-    ├── store.js     # Capa de datos y motor de disponibilidad compartidos
+    ├── config.js    # Configuración (credenciales demo, datos del centro y Firebase opcional)
+    ├── store.js     # Capa de datos y motor de disponibilidad (Railway API / Firestore / localStorage)
     ├── client.js    # Lógica de reserva del cliente
     └── admin.js     # Lógica del panel administrador
 ```
+
+## Cómo publicar en Railway (2 links independientes sincronizados entre dispositivos)
+
+1. Subí esta carpeta a un repositorio en GitHub (puede ser privado).
+2. En [Railway](https://railway.app/), creá un nuevo proyecto → **Deploy from GitHub repo** y seleccioná el repositorio.
+3. Railway detectará `package.json` automáticamente y ejecutará `node server.js`.
+4. Entrá a tu servicio → pestaña **Settings → Networking → Generate Domain** para obtener tu dominio (por ejemplo `elan-estetica.up.railway.app`, podés editar el subdominio ahí mismo).
+5. **Tus dos links listos para usar:**
+   - **Link público para clientes (sacar turnos):** `https://tu-dominio.up.railway.app/`
+   - **Link privado de administrador:** `https://tu-dominio.up.railway.app/admin`
+6. *(Recomendado)* Para que los turnos y servicios no se reinicien cuando hagas nuevos deploys, en el servicio de Railway agregá un **Volume** montado en `/data` (`server.js` lo detecta automáticamente y guarda ahí `db.json`).
 
 ## Cómo probar en local (con sincronización inmediata)
 

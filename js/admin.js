@@ -222,7 +222,9 @@
     els.dbModeBadge.textContent =
       Store.mode === "firestore"
         ? "Firebase Firestore · Sincronización en tiempo real"
-        : "Modo local (localStorage) · Sincronización en vivo con index.html";
+        : Store.mode === "server"
+        ? "Servidor en la nube · Sincronización en tiempo real"
+        : "Modo local (localStorage) · Sincronización en vivo";
   }
 
   function renderTopKpis() {
