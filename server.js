@@ -15,7 +15,7 @@ const fs = require("fs");
 const path = require("path");
 const { URL } = require("url");
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = Number(process.env.PORT) || 8080;
 const HOST = "0.0.0.0";
 const ROOT_DIR = __dirname;
 
@@ -394,8 +394,9 @@ function buildSeedData() {
 // -----------------------------------------------------------------------------
 // Persistencia en disco + SSE en tiempo real
 // -----------------------------------------------------------------------------
-let dbState = loadDB();
 const sseClients = new Set();
+let dbState = null;
+dbState = loadDB();
 
 function loadDB() {
   try {
