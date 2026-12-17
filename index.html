@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservar Turno · Élan Estética</title>
+  <meta name="description" content="Reservá tu turno online en Élan Estética. Elegí tu tratamiento, fecha y horario disponible en segundos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="client-body">
+  <div class="client-shell">
+    <!-- Encabezado de marca -->
+    <header class="client-header">
+      <div class="brand-mark" id="brandInitial" aria-hidden="true">É</div>
+      <h1 class="client-title" id="businessName">Élan Estética</h1>
+      <p class="client-subtitle" id="businessTagline">Estudio de Estética &amp; Bienestar</p>
+      <p class="client-address" id="businessAddress"></p>
+    </header>
+
+    <!-- Indicador de pasos -->
+    <nav class="stepper" id="stepper" aria-label="Pasos de reserva">
+      <button type="button" class="step-pill is-active" data-step="1">
+        <span class="step-num">1</span>
+        <span>Servicio</span>
+      </button>
+      <button type="button" class="step-pill" data-step="2" disabled>
+        <span class="step-num">2</span>
+        <span>Fecha y hora</span>
+      </button>
+      <button type="button" class="step-pill" data-step="3" disabled>
+        <span class="step-num">3</span>
+        <span>Tus datos</span>
+      </button>
+    </nav>
+
+    <!-- PASO 1: Elegir servicio -->
+    <section class="client-card" id="step1" aria-labelledby="step1Title">
+      <div class="section-heading">
+        <div>
+          <h2 id="step1Title">Elegí tu tratamiento</h2>
+          <p>Seleccioná un servicio para ver los horarios disponibles.</p>
+        </div>
+      </div>
+
+      <div class="category-pills" id="categoryPills" role="tablist" aria-label="Categorías de servicios"></div>
+      <div class="service-list" id="serviceList"></div>
+    </section>
+
+    <!-- PASO 2: Fecha y horarios disponibles -->
+    <section class="client-card hidden" id="step2" aria-labelledby="step2Title">
+      <div class="selected-strip" id="step2Summary"></div>
+
+      <div class="section-heading">
+        <div>
+          <h2 id="step2Title">Fecha y horario</h2>
+          <p>Mostrando disponibilidad real actualizada al instante.</p>
+        </div>
+      </div>
+
+      <!-- Calendario mensual -->
+      <div class="calendar-box">
+        <div class="calendar-header">
+          <button type="button" class="btn btn-outline btn-icon" id="prevMonthBtn" aria-label="Mes anterior">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          </button>
+          <span class="calendar-month" id="calendarMonthLabel"></span>
+          <button type="button" class="btn btn-outline btn-icon" id="nextMonthBtn" aria-label="Mes siguiente">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+          </button>
+        </div>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+
+      <!-- Horarios del día elegido -->
+      <div id="slotsWrapper">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+          <strong style="font-size:0.9rem;" id="selectedDateLabel">Seleccioná una fecha</strong>
+          <span class="num" style="font-size:0.78rem; color:var(--ink-muted);" id="slotsCountLabel"></span>
+        </div>
+        <div id="slotsContainer"></div>
+        <div class="slots-legend">
+          <span class="legend-item"><span class="legend-swatch"></span> Disponible</span>
+          <span class="legend-item"><span class="legend-swatch is-selected"></span> Seleccionado</span>
+          <span class="legend-item"><span class="legend-swatch is-unavailable"></span> Ocupado / Bloqueado</span>
+        </div>
+      </div>
+
+      <div class="step-actions">
+        <button type="button" class="btn btn-outline" id="backToStep1Btn">Volver</button>
+        <button type="button" class="btn btn-primary" id="toStep3Btn" disabled>Continuar</button>
+      </div>
+    </section>
+
+    <!-- PASO 3: Datos del cliente -->
+    <section class="client-card hidden" id="step3" aria-labelledby="step3Title">
+      <div class="selected-strip" id="step3Summary"></div>
+
+      <div class="section-heading">
+        <div>
+          <h2 id="step3Title">Completá tus datos</h2>
+          <p>Usaremos tu WhatsApp únicamente para recordatorios de tu turno.</p>
+        </div>
+      </div>
+
+      <form id="bookingForm" style="display:flex; flex-direction:column; gap:14px;" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="clientName">Nombre y apellido *</label>
+          <input class="form-input" type="text" id="clientName" name="clientName" placeholder="Ej: Camila Fernández" autocomplete="name" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="clientWhatsapp">WhatsApp *</label>
+          <input class="form-input num" type="tel" id="clientWhatsapp" name="clientWhatsapp" placeholder="Ej: +54 9 11 5555-1234" autocomplete="tel" required />
+          <span class="form-hint">Incluí código de área sin el 15 (ej: 11 5555 1234 o +54 9 11 ...).</span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="clientNotes">Nota o preferencia (opcional)</label>
+          <textarea class="form-textarea" id="clientNotes" name="clientNotes" placeholder="Alergias, piel sensible, tono preferido..."></textarea>
+        </div>
+
+        <div class="step-actions">
+          <button type="button" class="btn btn-outline" id="backToStep2Btn">Volver</button>
+          <button type="submit" class="btn btn-accent" id="confirmBookingBtn">Confirmar turno</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- PASO 4: Resumen final confirmado -->
+    <section class="client-card hidden" id="step4" aria-labelledby="step4Title">
+      <div class="confirm-hero">
+        <div class="confirm-check" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+        </div>
+        <h2 class="serif" id="step4Title" style="font-size:1.95rem;">¡Turno confirmado!</h2>
+        <p style="font-size:0.86rem; color:var(--ink-secondary); margin-top:4px;">Te esperamos en nuestro estudio. Guardá o compartí tu comprobante.</p>
+        <span class="confirm-code num" id="confirmCode">#ELN-0000</span>
+      </div>
+
+      <div class="summary-ticket" id="confirmSummary"></div>
+
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <a id="whatsappShareBtn" class="btn btn-whatsapp btn-block" target="_blank" rel="noopener noreferrer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.06 0C5.48 0 .14 5.34.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.3-1.65a11.88 11.88 0 0 0 5.76 1.47h.01c6.57 0 11.92-5.34 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42Zm-8.46 18.32h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.22-3.74.98 1-3.65-.24-.37a9.89 9.89 0 0 1-1.52-5.24c0-5.47 4.45-9.92 9.92-9.92 2.65 0 5.14 1.03 7.01 2.91a9.85 9.85 0 0 1 2.9 7.01c0 5.47-4.45 9.92-9.91 9.92Zm5.44-7.43c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35Z"/></svg>
+          Compartir resumen por WhatsApp
+        </a>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button type="button" class="btn btn-outline" id="copySummaryBtn">Copiar resumen</button>
+          <button type="button" class="btn btn-outline" id="newBookingBtn">Nuevo turno</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="client-footer">
+      <div class="sync-pill" id="syncBadge">
+        <span class="sync-dot"></span>
+        <span>Disponibilidad sincronizada en tiempo real</span>
+      </div>
+      <span id="footerCopyright">© Élan Estética · Turnos Online</span>
+    </footer>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/client.js"></script>
+</body>
+</html>

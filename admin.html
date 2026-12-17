@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Administrador · Élan Estética</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- PANTALLA DE LOGIN (Protección de acceso privado) -->
+  <main class="login-screen" id="loginScreen">
+    <section class="login-card" aria-labelledby="loginTitle">
+      <div class="login-header">
+        <div class="brand-mark" id="loginBrandInitial">É</div>
+        <h1 id="loginTitle">Panel Privado</h1>
+        <p id="loginSubtitle">Ingresá tus credenciales para administrar agenda, servicios y horarios.</p>
+      </div>
+
+      <form class="login-form" id="loginForm" novalidate>
+        <div class="login-error hidden" id="loginError" role="alert"></div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginEmail">Correo electrónico</label>
+          <input class="form-input" type="email" id="loginEmail" placeholder="admin@elanestetica.com" autocomplete="username" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Contraseña</label>
+          <input class="form-input" type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:4px;">
+          Ingresar al panel
+        </button>
+      </form>
+
+      <div class="demo-credentials">
+        <strong>Acceso demo local:</strong><br />
+        Usuario: <code id="hintEmail">admin@elanestetica.com</code><br />
+        Contraseña: <code id="hintPassword">admin1234</code>
+      </div>
+    </section>
+  </main>
+
+  <!-- PANEL ADMINISTRADOR (Oculto hasta iniciar sesión) -->
+  <div class="admin-layout hidden" id="adminApp">
+    <header class="admin-topbar">
+      <div class="admin-topbar-inner">
+        <div class="admin-brand">
+          <div class="admin-brand-mark" id="adminBrandInitial">É</div>
+          <div>
+            <div class="admin-brand-title" id="adminBrandName">Élan Estética</div>
+            <div class="admin-brand-sub" id="dbModeBadge">Modo local · Sincronización en vivo</div>
+          </div>
+        </div>
+
+        <div class="admin-topbar-actions">
+          <button type="button" class="btn btn-accent btn-sm" id="topBlockBtn">
+            + Bloquear horario
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn">
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+
+      <div class="admin-nav-wrap">
+        <nav class="admin-nav" id="adminNav" aria-label="Secciones del panel">
+          <button type="button" class="nav-tab is-active" data-tab="agenda">Agenda</button>
+          <button type="button" class="nav-tab" data-tab="services">Servicios</button>
+          <button type="button" class="nav-tab" data-tab="blocks">Bloqueos</button>
+          <button type="button" class="nav-tab" data-tab="metrics">Métricas del mes</button>
+          <button type="button" class="nav-tab" data-tab="settings">Configuración</button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <!-- KPIs rápidos del mes actual (siempre visibles arriba) -->
+      <section class="kpi-grid" id="topKpiGrid" aria-label="Resumen del mes actual"></section>
+
+      <!-- TAB 1: AGENDA DIARIA / SEMANAL -->
+      <section class="panel" id="tab-agenda">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Agenda de turnos</h2>
+            <p class="panel-subtitle" id="agendaRangeSubtitle"></p>
+          </div>
+
+          <div class="toolbar-group">
+            <div class="segmented" id="agendaViewToggle" role="tablist">
+              <button type="button" class="is-active" data-view="daily">Vista diaria</button>
+              <button type="button" data-view="weekly">Vista semanal</button>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="openManualApptBtn">+ Turno manual</button>
+            <button type="button" class="btn btn-accent btn-sm" id="agendaBlockBtn">+ Bloquear horario</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-outline btn-icon" id="agendaPrevBtn" aria-label="Anterior">‹</button>
+            <button type="button" class="btn btn-outline btn-sm" id="agendaTodayBtn">Hoy</button>
+            <button type="button" class="btn btn-outline btn-icon" id="agendaNextBtn" aria-label="Siguiente">›</button>
+            <input type="date" class="form-input num" id="agendaDatePicker" style="width:auto; min-height:38px; padding:6px 12px;" />
+          </div>
+
+          <div class="toolbar-group">
+            <select class="form-select" id="agendaStatusFilter" style="width:auto; min-height:38px; padding:6px 12px;">
+              <option value="Todos">Todos los estados</option>
+              <option value="Confirmado">Confirmados</option>
+              <option value="Completado">Completados</option>
+              <option value="Cancelado">Cancelados</option>
+            </select>
+            <input type="search" class="form-input" id="agendaSearchInput" placeholder="Buscar cliente o WhatsApp..." style="width:220px; min-height:38px; padding:6px 12px;" />
+          </div>
+        </div>
+
+        <div id="agendaContent"></div>
+      </section>
+
+      <!-- TAB 2: CRUD DE SERVICIOS -->
+      <section class="panel hidden" id="tab-services">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Catálogo de servicios</h2>
+            <p class="panel-subtitle">Los cambios de nombre, duración o precio se reflejan al instante en la vista cliente.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="newServiceBtn">+ Nuevo servicio</button>
+        </div>
+
+        <div class="services-grid-admin" id="adminServicesGrid"></div>
+      </section>
+
+      <!-- TAB 3: BLOQUEOS MANUALES -->
+      <section class="panel hidden" id="tab-blocks">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Horarios bloqueados</h2>
+            <p class="panel-subtitle">Bloqueá franjas horarias o días completos para que no puedan reservarse desde el link público.</p>
+          </div>
+          <button type="button" class="btn btn-accent" id="blocksTabAddBtn">+ Bloquear horario</button>
+        </div>
+
+        <div class="agenda-list" id="blocksListContainer"></div>
+      </section>
+
+      <!-- TAB 4: MÉTRICAS DEL MES -->
+      <section class="panel hidden" id="tab-metrics">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Métricas e ingresos del mes</h2>
+            <p class="panel-subtitle">Análisis de turnos confirmados, completados, cancelados e ingresos.</p>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" class="btn btn-outline btn-icon" id="metricsPrevMonthBtn" aria-label="Mes anterior">‹</button>
+            <strong class="serif" id="metricsMonthLabel" style="font-size:1.35rem; min-width:150px; text-align:center;"></strong>
+            <button type="button" class="btn btn-outline btn-icon" id="metricsNextMonthBtn" aria-label="Mes siguiente">›</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="metricsKpiGrid"></div>
+
+        <div class="metrics-split">
+          <div class="panel" style="padding:18px;">
+            <h3 style="font-size:1rem; margin-bottom:14px;">Ingresos por servicio</h3>
+            <div id="metricsByService"></div>
+          </div>
+
+          <div class="panel" style="padding:18px;">
+            <h3 style="font-size:1rem; margin-bottom:14px;">Distribución por estado</h3>
+            <div id="metricsByStatus"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: CONFIGURACIÓN -->
+      <section class="panel hidden" id="tab-settings">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Configuración del estudio</h2>
+            <p class="panel-subtitle">Ajustá horarios de atención, WhatsApp y datos visibles para tus clientes.</p>
+          </div>
+        </div>
+
+        <form id="settingsForm" class="modal-form" style="max-width:640px;">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="setBusinessName">Nombre del centro</label>
+              <input class="form-input" type="text" id="setBusinessName" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="setBusinessTagline">Subtítulo</label>
+              <input class="form-input" type="text" id="setBusinessTagline" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="setBusinessWhatsapp">WhatsApp del estudio (con código país)</label>
+              <input class="form-input num" type="text" id="setBusinessWhatsapp" placeholder="5491155551234" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="setCurrencySymbol">Símbolo de moneda</label>
+              <input class="form-input" type="text" id="setCurrencySymbol" maxlength="5" placeholder="$" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="setBusinessAddress">Dirección</label>
+            <input class="form-input" type="text" id="setBusinessAddress" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="setOpenTime">Hora de apertura</label>
+              <input class="form-input num" type="time" id="setOpenTime" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="setCloseTime">Hora de cierre</label>
+              <input class="form-input num" type="time" id="setCloseTime" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="setSlotInterval">Intervalo entre turnos (minutos)</label>
+            <select class="form-select num" id="setSlotInterval">
+              <option value="15">Cada 15 minutos</option>
+              <option value="30">Cada 30 minutos</option>
+              <option value="60">Cada 60 minutos</option>
+            </select>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+            <button type="submit" class="btn btn-primary">Guardar configuración</button>
+            <button type="button" class="btn btn-danger-soft" id="resetDemoBtn">Restaurar datos demo</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: CREAR / EDITAR SERVICIO -->
+  <div class="modal-backdrop hidden" id="serviceModal" role="dialog" aria-modal="true" aria-labelledby="serviceModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="serviceModalTitle">Nuevo servicio</h3>
+        <button type="button" class="btn btn-ghost btn-icon" data-close-modal="serviceModal" aria-label="Cerrar">✕</button>
+      </div>
+      <form class="modal-form" id="serviceForm">
+        <input type="hidden" id="srvId" />
+        <div class="form-group">
+          <label class="form-label" for="srvName">Nombre del servicio *</label>
+          <input class="form-input" type="text" id="srvName" placeholder="Ej: Limpieza Facial Profunda" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="srvCategory">Categoría</label>
+            <input class="form-input" type="text" id="srvCategory" placeholder="Facial, Corporal, Cejas..." />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="srvDuration">Duración (min) *</label>
+            <input class="form-input num" type="number" id="srvDuration" min="15" max="360" step="5" value="60" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="srvPrice">Precio *</label>
+          <input class="form-input num" type="number" id="srvPrice" min="0" step="100" placeholder="32000" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="srvDescription">Descripción breve</label>
+          <textarea class="form-textarea" id="srvDescription" placeholder="Detalle corto que verá la clienta al elegir..."></textarea>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="srvActive" checked />
+          <span>Visible para reservas online en vista cliente</span>
+        </label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close-modal="serviceModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar servicio</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BLOQUEAR HORARIO MANUALMENTE -->
+  <div class="modal-backdrop hidden" id="blockModal" role="dialog" aria-modal="true" aria-labelledby="blockModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="blockModalTitle">Bloquear horario</h3>
+        <button type="button" class="btn btn-ghost btn-icon" data-close-modal="blockModal" aria-label="Cerrar">✕</button>
+      </div>
+      <form class="modal-form" id="blockForm">
+        <div class="form-group">
+          <label class="form-label" for="blkDate">Fecha *</label>
+          <input class="form-input num" type="date" id="blkDate" required />
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="blkFullDay" />
+          <span>Bloquear el día completo</span>
+        </label>
+        <div class="form-row" id="blkTimeRow">
+          <div class="form-group">
+            <label class="form-label" for="blkStart">Desde *</label>
+            <input class="form-input num" type="time" id="blkStart" value="13:00" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="blkEnd">Hasta *</label>
+            <input class="form-input num" type="time" id="blkEnd" value="14:00" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="blkReason">Motivo</label>
+          <input class="form-input" type="text" id="blkReason" placeholder="Ej: Almuerzo, Capacitación, Feriado..." />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close-modal="blockModal">Cancelar</button>
+          <button type="submit" class="btn btn-accent">Confirmar bloqueo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO TURNO MANUAL -->
+  <div class="modal-backdrop hidden" id="manualApptModal" role="dialog" aria-modal="true" aria-labelledby="manualApptModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="manualApptModalTitle">Registrar turno manual</h3>
+        <button type="button" class="btn btn-ghost btn-icon" data-close-modal="manualApptModal" aria-label="Cerrar">✕</button>
+      </div>
+      <form class="modal-form" id="manualApptForm">
+        <div class="form-group">
+          <label class="form-label" for="manService">Servicio *</label>
+          <select class="form-select" id="manService" required></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="manDate">Fecha *</label>
+            <input class="form-input num" type="date" id="manDate" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="manTime">Horario *</label>
+            <input class="form-input num" type="time" id="manTime" value="10:00" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="manName">Nombre de la clienta *</label>
+          <input class="form-input" type="text" id="manName" placeholder="Ej: Martina López" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="manWhatsapp">WhatsApp *</label>
+          <input class="form-input num" type="tel" id="manWhatsapp" placeholder="Ej: 5491155551234" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="manNotes">Nota interna</label>
+          <input class="form-input" type="text" id="manNotes" placeholder="Opcional" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" data-close-modal="manualApptModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar turno</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DETALLE RÁPIDO DE TURNO (desde vista semanal) -->
+  <div class="modal-backdrop hidden" id="apptDetailModal" role="dialog" aria-modal="true" aria-labelledby="apptDetailTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="apptDetailTitle">Detalle del turno</h3>
+        <button type="button" class="btn btn-ghost btn-icon" data-close-modal="apptDetailModal" aria-label="Cerrar">✕</button>
+      </div>
+      <div id="apptDetailBody"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
