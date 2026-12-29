@@ -1,7 +1,7 @@
 {
-  "name": "elan-estetica-turnos",
+  "name": "imperio-barberia-turnos",
   "version": "1.0.0",
-  "description": "Sistema web de turnos para centros de estética (Vista Cliente + Panel Administrador)",
+  "description": "Sistema web de turnos para barberías (Vista Cliente + Panel Administrador)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

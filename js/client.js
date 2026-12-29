@@ -104,11 +104,11 @@
   // ---------------------------------------------------------------------------
   function renderBranding() {
     const s = Store.getSettings();
-    const name = s.businessName || "Élan Estética";
+    const name = s.businessName || "Imperio Barbería";
     document.title = `Reservar Turno · ${name}`;
     els.brandInitial.textContent = name.trim().charAt(0).toUpperCase();
     els.businessName.textContent = name;
-    els.businessTagline.textContent = s.businessTagline || "Estudio de Estética & Bienestar";
+    els.businessTagline.textContent = s.businessTagline || "Barbería Clásica & Grooming";
     els.businessAddress.textContent = s.businessAddress || "";
     els.footerCopyright.textContent = `© ${new Date().getFullYear()} ${name} · Turnos Online`;
 
@@ -162,7 +162,7 @@
   // ---------------------------------------------------------------------------
   function renderServices() {
     const services = Store.getActiveServices();
-    const categories = ["Todos", ...Array.from(new Set(services.map((s) => s.category || "Estética")))];
+    const categories = ["Todos", ...Array.from(new Set(services.map((s) => s.category || "Barbería")))];
 
     if (!categories.includes(state.activeCategory)) {
       state.activeCategory = "Todos";
@@ -180,7 +180,7 @@
     const filtered =
       state.activeCategory === "Todos"
         ? services
-        : services.filter((s) => (s.category || "Estética") === state.activeCategory);
+        : services.filter((s) => (s.category || "Barbería") === state.activeCategory);
 
     if (!filtered.length) {
       els.serviceList.innerHTML = `

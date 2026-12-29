@@ -149,7 +149,7 @@
   // ---------------------------------------------------------------------------
   function getAdminCredentials() {
     return (window.APP_CONFIG && window.APP_CONFIG.adminAuth) || {
-      email: "admin@elanestetica.com",
+      email: "admin@imperiobarberia.com",
       password: "admin1234"
     };
   }
@@ -213,7 +213,7 @@
 
   function renderBranding() {
     const s = Store.getSettings();
-    const name = s.businessName || "Élan Estética";
+    const name = s.businessName || "Imperio Barbería";
     const initial = name.trim().charAt(0).toUpperCase();
     document.title = `Panel Administrador · ${name}`;
     els.loginBrandInitial.textContent = initial;
@@ -889,7 +889,7 @@
       await Store.saveService({
         id: els.srvId.value || undefined,
         name: els.srvName.value,
-        category: els.srvCategory.value || "Estética",
+        category: els.srvCategory.value || "Barbería",
         duration: Number(els.srvDuration.value),
         price: Number(els.srvPrice.value),
         description: els.srvDescription.value,
@@ -984,7 +984,7 @@
       return;
     }
     await Store.saveSettings({
-      businessName: els.setBusinessName.value.trim() || "Élan Estética",
+      businessName: els.setBusinessName.value.trim() || "Imperio Barbería",
       businessTagline: els.setBusinessTagline.value.trim(),
       businessWhatsapp: U.normalizePhone(els.setBusinessWhatsapp.value),
       currencySymbol: els.setCurrencySymbol.value.trim() || "$",

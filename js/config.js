@@ -25,15 +25,15 @@ window.APP_CONFIG = {
 
   // Credenciales de acceso para admin.html (modo local / demo)
   adminAuth: {
-    email: "admin@elanestetica.com",
+    email: "admin@imperiobarberia.com",
     password: "admin1234"
   },
 
-  // Datos iniciales del centro de estética (se pueden editar desde admin.html)
+  // Datos iniciales de la barbería (se pueden editar desde admin.html)
   defaultSettings: {
-    businessName: "Élan Estética",
-    businessTagline: "Estudio de Estética & Bienestar",
-    businessAddress: "Av. Alvear 1840, Piso 2 · Recoleta",
+    businessName: "Imperio Barbería",
+    businessTagline: "Barbería Clásica & Grooming",
+    businessAddress: "Av. Alvear 1840, Local 2 · Recoleta",
     businessWhatsapp: "5491155551234",
     currencySymbol: "$",
     openTime: "09:00",
